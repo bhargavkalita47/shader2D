@@ -62,5 +62,15 @@ function attachImage(g,asset,info,cat=catalog){
 }
 function detachLinks(g,ids){let set=new Set(ids),before=g.links.length;g.links=g.links.filter(l=>!set.has(l.from)&&!set.has(l.to));return before-g.links.length}
 function dimensions(g,max){let width=Number(g.canvas?.width)||1,height=Number(g.canvas?.height)||1;if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0){width=height=1}let longest=Math.max(width,height);let edge=max==='original'?(g.canvas?Math.min(4096,longest):1024):Math.max(1,Math.min(4096,Number(max)||1024));return [Math.max(1,Math.round(width/longest*edge)),Math.max(1,Math.round(height/longest*edge))]}
-root.Core={catalog,clone,node,connect,validate,starter,attachImage,detachLinks,dimensions,declaration,socketVisible,propertyVisible};if(typeof module!=='undefined')module.exports=root.Core;
+function varyNoiseCoordinates(g,id,offset){
+ const n=g.nodes.find(x=>x.id===id);if(!n||n.type!=='Noise')throw Error('Select a Noise Texture');
+ if(!Array.isArray(offset)||offset.length!==3||!offset.every(Number.isFinite))throw Error('Invalid coordinate offset');
+ const dim=n.props?.dimensions||'3D',wLink=g.links.find(l=>l.to===id&&l.input==='W');
+ if(dim==='1D'||dim==='4D'&&!wLink){if(wLink)throw Error('W is linked; adjust the upstream value');n.values.W=offset[2];return n}
+ const old=g.links.find(l=>l.to===id&&l.input==='Vector');
+ let m=old&&g.nodes.find(x=>x.id===old.from&&x.type==='Mapping'&&x.coordinateVariationFor===id);
+ if(!m){m=node('Mapping',n.x-250,n.y);m.coordinateVariationFor=id;g.nodes.push(m);if(old)connect(g,catalog,old.from,old.out,m.id,'Vector');connect(g,catalog,m.id,'Vector',id,'Vector')}
+ m.values.Location=offset.slice();return m
+}
+root.Core={varyNoiseCoordinates,catalog,clone,node,connect,validate,starter,attachImage,detachLinks,dimensions,declaration,socketVisible,propertyVisible};if(typeof module!=='undefined')module.exports=root.Core;
 })(globalThis);
