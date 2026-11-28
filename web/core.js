@@ -1,0 +1,50 @@
+(function(root){
+const S=(id,type='VALUE',value=0)=>({id,name:id,type,value});
+const V=(id,value=[0,0,0])=>S(id,'VECTOR',value), C=(id,value=[.5,.5,.5,1])=>S(id,'RGBA',value);
+const prop=(key,value,options)=>({key,value,options});
+const N=(name,category,inputs,outputs,props=[])=>({name,category,inputs,outputs,props});
+const catalog={
+Output:N('Material Output','Output',[C('Surface',[0,0,0,1])],[]),
+RGB:N('RGB','Input',[],[C('Color')],[prop('color',[.5,.5,.5,1])]),
+Value:N('Value','Input',[],[S('Value')],[prop('value',.5)]),
+UV:N('Texture Coordinate','Input',[],[V('UV'),V('Generated')]),
+Image:N('Image Texture','Texture',[V('Vector')],[C('Color'),S('Alpha')]),
+Noise:N('Noise Texture','Texture',[V('Vector'),S('Scale','VALUE',5),S('Detail','VALUE',2),S('Roughness','VALUE',.5),S('Lacunarity','VALUE',2),S('Distortion')],[S('Fac'),C('Color')]),
+WhiteNoise:N('White Noise Texture','Texture',[V('Vector')],[S('Value'),C('Color')]),
+Voronoi:N('Voronoi Texture','Texture',[V('Vector'),S('Scale','VALUE',5),S('Randomness','VALUE',1)],[S('Distance'),C('Color'),V('Position')]),
+Wave:N('Wave Texture','Texture',[V('Vector'),S('Scale','VALUE',5),S('Distortion'),S('Phase Offset')],[C('Color'),S('Fac')],[prop('type','Bands',['Bands','Rings'])]),
+Gradient:N('Gradient Texture','Texture',[V('Vector')],[C('Color'),S('Fac')],[prop('type','Linear',['Linear','Quadratic','Easing','Diagonal','Radial','Spherical'])]),
+Checker:N('Checker Texture','Texture',[V('Vector'),C('Color 1',[.1,.1,.1,1]),C('Color 2',[.9,.9,.9,1]),S('Scale','VALUE',5)],[C('Color'),S('Fac')]),
+Brick:N('Brick Texture','Texture',[V('Vector'),C('Color 1',[.4,.12,.06,1]),C('Color 2',[.7,.3,.12,1]),C('Mortar',[.05,.05,.05,1]),S('Scale','VALUE',5),S('Mortar Size','VALUE',.02),S('Brick Width','VALUE',.5),S('Row Height','VALUE',.25)],[C('Color'),S('Fac')]),
+Magic:N('Magic Texture','Texture',[V('Vector'),S('Scale','VALUE',5),S('Distortion','VALUE',1)],[C('Color'),S('Fac')]),
+Mapping:N('Mapping','Vector',[V('Vector'),V('Location'),V('Rotation'),V('Scale',[1,1,1])],[V('Vector')]),
+VectorMath:N('Vector Math','Vector',[V('Vector'),V('Vector 2'),S('Scale','VALUE',1)],[V('Vector'),S('Value')],[prop('operation','ADD',['ADD','SUBTRACT','MULTIPLY','DIVIDE','SCALE','NORMALIZE','DOT_PRODUCT','DISTANCE','LENGTH','CROSS_PRODUCT'])]),
+SeparateXYZ:N('Separate XYZ','Converter',[V('Vector')],[S('X'),S('Y'),S('Z')]),
+CombineXYZ:N('Combine XYZ','Converter',[S('X'),S('Y'),S('Z')],[V('Vector')]),
+Math:N('Math','Converter',[S('Value','VALUE',.5),S('Value 2','VALUE',.5),S('Value 3','VALUE',.5)],[S('Value')],[prop('operation','ADD',['ADD','SUBTRACT','MULTIPLY','DIVIDE','POWER','MINIMUM','MAXIMUM','LESS_THAN','GREATER_THAN','SINE','COSINE','ABSOLUTE','FLOOR','CEIL','FRACT','MODULO','SQRT','MULTIPLY_ADD','SMOOTH_MIN'])]),
+Clamp:N('Clamp','Converter',[S('Value','VALUE',.5),S('Min'),S('Max','VALUE',1)],[S('Result')]),
+MapRange:N('Map Range','Converter',[S('Value','VALUE',.5),S('From Min'),S('From Max','VALUE',1),S('To Min'),S('To Max','VALUE',1)],[S('Result')],[prop('clamp',true)]),
+Ramp:N('Color Ramp','Converter',[S('Fac','VALUE',.5)],[C('Color'),S('Alpha')],[prop('interpolation','Linear',['Linear','Constant','Ease'])]),
+Mix:N('Mix Color','Color',[S('Factor','VALUE',.5),C('A'),C('B')],[C('Result')],[prop('blend','Mix',['Mix','Multiply','Screen','Overlay','Add','Subtract','Difference','Darken','Lighten','Divide'])]),
+Invert:N('Invert Color','Color',[S('Fac','VALUE',1),C('Color')],[C('Color')]),
+Gamma:N('Gamma','Color',[C('Color'),S('Gamma','VALUE',1)],[C('Color')]),
+Brightness:N('Brightness/Contrast','Color',[C('Color'),S('Bright'),S('Contrast')],[C('Color')]),
+HSV:N('Hue/Saturation/Value','Color',[S('Hue','VALUE',.5),S('Saturation','VALUE',1),S('Value','VALUE',1),S('Fac','VALUE',1),C('Color')],[C('Color')]),
+BW:N('RGB to BW','Converter',[C('Color')],[S('Val')]),
+Separate:N('Separate Color','Converter',[C('Color')],[S('Red'),S('Green'),S('Blue')]),
+Combine:N('Combine Color','Converter',[S('Red'),S('Green'),S('Blue')],[C('Color')]),
+Alpha:N('Set Alpha','Color',[C('Color'),S('Alpha','VALUE',1)],[C('Color')]),
+Emission:N('Emission','Shader',[C('Color'),S('Strength','VALUE',1)],[C('Emission')]),
+Vignette:N('Vignette','2D Effects',[C('Color'),S('Strength','VALUE',.6),S('Radius','VALUE',.7)],[C('Color')]),
+Posterize:N('Posterize','2D Effects',[C('Color'),S('Steps','VALUE',5)],[C('Color')]),
+Pixelate:N('Pixelate','2D Effects',[C('Color'),S('Pixels','VALUE',64)],[C('Color')]),
+Blur:N('Blur','2D Effects',[C('Color'),S('Radius','VALUE',4)],[C('Color')]),
+Reroute:N('Reroute','Layout',[C('Input')],[C('Output')])
+};
+const clone=x=>JSON.parse(JSON.stringify(x));
+function node(type,x,y,cat=catalog,id){let s=cat[type];if(!s)throw Error('Unknown node '+type);return {id:id||globalThis.crypto.randomUUID(),type,x,y,values:Object.fromEntries(s.inputs.map(i=>[i.id,clone(i.value)])),props:Object.fromEntries(s.props.map(p=>[p.key,clone(p.value)])),ramp:s.ramp?clone(s.ramp):[{position:0,color:[0,0,0,1]},{position:1,color:[1,1,1,1]}]}}
+function connect(g,cat,from,out,to,input){let a=g.nodes.find(n=>n.id===from),b=g.nodes.find(n=>n.id===to);if(!a||!b||!cat[a.type]?.outputs.some(s=>s.id===out)||!cat[b.type]?.inputs.some(s=>s.id===input))return false;let seen=new Set();function reaches(id){if(id===from)return true;if(seen.has(id))return false;seen.add(id);return g.links.filter(l=>l.from===id).some(l=>reaches(l.to))}if(reaches(to))return false;g.links=g.links.filter(l=>!(l.to===to&&l.input===input));g.links.push({from,out,to,input});return true}
+function validate(g,cat){if(!g||!Array.isArray(g.nodes)||!Array.isArray(g.links)||g.nodes.length>512||g.links.length>4096)throw Error('Invalid project');let ids=new Set();for(let n of g.nodes){if(ids.has(n.id)||!cat[n.type]||!Number.isFinite(n.x)||!Number.isFinite(n.y))throw Error('Invalid node');ids.add(n.id)}let out={...g,links:[]};for(let l of g.links)if(!connect(out,cat,l.from,l.out,l.to,l.input))throw Error('Invalid link or cycle');return out}
+function starter(cat=catalog,mode='web'){let g={version:1,mode,nodes:[],links:[]};let a=node(mode==='native'?'ShaderNodeRGB':'Noise',0,0,cat),b=node(mode==='native'?'ShaderNodeOutputMaterial':'Ramp',270,0,cat);g.nodes.push(a,b);if(mode==='native'){connect(g,cat,a.id,cat[a.type].outputs[0].id,b.id,cat[b.type].inputs.find(s=>s.name==='Surface').id)}else{b.ramp=[{position:0,color:[.025,.035,.065,1]},{position:.5,color:[.18,.29,.44,1]},{position:1,color:[.95,.66,.35,1]}];let c=node('Output',540,0,cat);g.nodes.push(c);connect(g,cat,a.id,'Fac',b.id,'Fac');connect(g,cat,b.id,'Color',c.id,'Surface')}return g}
+root.Core={catalog,clone,node,connect,validate,starter};if(typeof module!=='undefined')module.exports=root.Core;
+})(globalThis);

@@ -1,0 +1,1 @@
+const {contextBridge,ipcRenderer}=require('electron');contextBridge.exposeInMainWorld('shaderNative',{locate:()=>ipcRenderer.invoke('native:locate'),catalog:()=>ipcRenderer.invoke('native:catalog'),render:p=>ipcRenderer.invoke('native:render',p)});

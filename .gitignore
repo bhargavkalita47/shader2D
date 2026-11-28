@@ -1,0 +1,5 @@
+node_modules/
+release/
+.wrangler/
+__pycache__/
+*.pyc
