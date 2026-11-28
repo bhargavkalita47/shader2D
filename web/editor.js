@@ -76,7 +76,7 @@ $('imageFile').onchange=e=>{let f=e.target.files[0],id=assetTarget;assetTarget=n
 for(let area of [$('imagearea'),viewport]){area.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files')){e.preventDefault();e.dataTransfer.dropEffect='copy';area.classList.add('drop-ready')}});area.addEventListener('dragleave',()=>area.classList.remove('drop-ready'));area.addEventListener('drop',e=>{e.preventDefault();area.classList.remove('drop-ready');let f=[...e.dataTransfer.files].find(f=>f.type.startsWith('image/'));if(f)importImageFile(f).catch(err=>status(err.message))})}
 window.addEventListener('pointercancel',()=>{if(drag?.kind==='wire'){drag=null;wires()}});
 
-function photoLinkable(n,id){return !!n&&(['Output','Reroute'].includes(n.type)||['Color','Mask','A','B','Input','Surface','Fac','Red','Green','Blue','Value','Value 2','Value 3'].includes(id))&&!(id==='Value'&&n.type==='HSV')&&!(id==='Fac'&&['HSV','Invert'].includes(n.type))}
+function photoLinkable(n,id){return !!n&&(['Output','Reroute'].includes(n.type)||['Color','Mask','A','B','Input','Surface','Red','Green','Blue','Value 2','Value 3'].includes(id)||id==='Fac'&&n.type==='Ramp'||id==='Value'&&['Clamp','MapRange','Math'].includes(n.type))}
 function currentLayer(){if(!graph.photo)return null;let l=PhotoCore.getLayer(graph,activeLayer);if(!l){l=graph.layers.at(-1);activeLayer=l?.id||null}return l}
 function layerSelect(l){activeLayer=l.id;selected=new Set([l.output]);active=l.output;preview=null;paint();drawLayers();fit(PhotoCore.layerNodes(graph,l));schedule()}
 function layerChange(fn){let l=currentLayer();if(!l){status('Add an image or fill layer first');return}checkpoint();fn(l);preview=null;change()}

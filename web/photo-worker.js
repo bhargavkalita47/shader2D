@@ -1,5 +1,5 @@
 /* Photo worker — pixel algorithms execute off the UI thread. */
-importScripts('core.js','photo-core.js','photo-engine.js');
+importScripts('blender-declarations.js','core.js','photo-core.js','photo-engine.js');
 const cache=new Map();
 async function decode(data,w,h,n){let key=n.id+':'+w+'x'+h,old=cache.get(key);if(old?.data===data)return old.pixels;let match=/^data:(image\/[\w.+-]+);base64,(.*)$/s.exec(data);if(!match)throw Error('Invalid embedded image');let str=atob(match[2]),bytes=new Uint8Array(str.length);for(let i=0;i<str.length;i++)bytes[i]=str.charCodeAt(i);let bitmap=await createImageBitmap(new Blob([bytes],{type:match[1]}));let c=new OffscreenCanvas(w,h),ctx=c.getContext('2d',{willReadFrequently:true});let s=Math.min(w/bitmap.width,h/bitmap.height),dw=bitmap.width*s,dh=bitmap.height*s;ctx.drawImage(bitmap,(w-dw)/2,(h-dh)/2,dw,dh);bitmap.close();let pixels=ctx.getImageData(0,0,w,h).data;cache.set(key,{data,pixels});while(cache.size>6)cache.delete(cache.keys().next().value);return pixels}
 self.onmessage=async e=>{let {id,g,w,h,preview,ref}=e.data;try{let pixels=await PhotoEngine.render(g,w,h,decode,preview,ref);let buffer=pixels.slice().buffer;self.postMessage({id,buffer},[buffer])}catch(error){self.postMessage({id,error:error.message})}};

@@ -22,7 +22,7 @@ function hsv(r,g,b){let M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m,H=0;if(d)H=(M=
 function rgb(h,s,v){h=((h%1)+1)%1;let f=n=>{let k=(n+6*h)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};return [f(5),f(3),f(1)]}
 async function render(g,w,h,decode,preview=null,referenceWidth=w){let ratio=w/referenceWidth,nodes=new Map(g.nodes.map(n=>[n.id,n])),layers=g.layers||[],base=raster(w,h),memo=new Map(),below=base,lookup=new Map(g.links.map(l=>[l.to+':'+l.input,l]));const cat=root.Core.catalog;
 async function run(id,out='Color'){let key=id+':'+out;if(memo.has(key))return memo.get(key);let n=nodes.get(id);if(!n)throw Error('Missing graph node');let def=cat[n.type],p={...Object.fromEntries(def.props.map(q=>[q.key,q.value])),...n.props};let vals={...Object.fromEntries(def.inputs.map(q=>[q.id,q.value])),...n.values};let linked=async k=>{let l=lookup.get(id+':'+k);return l?run(l.from,l.out):null},v=k=>vals[k],A=async k=>(await linked(k))||solid(w,h,Array.isArray(v(k))?v(k):[v(k)||0,v(k)||0,v(k)||0,1]);let result;
-if(n.muted&&def.inputs.length)result=await A(def.inputs[0].id);
+if(n.muted&&def.inputs.length)result=await A(['Color','Input','A','Fac','Surface'].find(k=>def.inputs.some(s=>s.id===k))||def.inputs[0].id);
 else if(n.type==='Image'){result=n.asset?await decode(n.asset,w,h,n):raster(w,h);if(out==='Alpha'){let a=new Uint8ClampedArray(result.length);for(let i=0;i<a.length;i+=4)a.set([result[i+3],result[i+3],result[i+3],255],i);result=a}}
 else if(n.type==='PhotoInput')result=below;
 else if(['PhotoSolid','RGB','Value'].includes(n.type))result=solid(w,h,n.type==='Value'?[p.value,p.value,p.value,1]:p.color);
