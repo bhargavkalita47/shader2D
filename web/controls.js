@@ -7,13 +7,13 @@ function number(value,o,ev){
  let v=Number(value)||0,w=E('div','numeric-widget'),fill=E('div','numeric-fill'),i=E('input','numeric-entry'),drag=null,editing=false,started=false;
  i.type='text';i.inputMode='decimal';i.setAttribute('aria-label',o.label||'Value');i.title='Drag horizontally; Shift for fine adjustment; click to type';w.append(fill,i);
  function paint(){i.value=String(Number(v.toFixed(4)));fill.style.width=o.range?clamp((v-o.range[0])/(o.range[1]-o.range[0])*100,0,100)+'%':'0%'}
- function set(n){if(!Number.isFinite(n))return;n=clamp(n,o.min,o.max);if(o.step===1)n=Math.round(n);if(n===v)return;if(!started){started=true;ev.begin()}v=n;paint();ev.update(v)}
+ function set(n){if(!Number.isFinite(n))return;n=clamp(n,o.min,o.max);if(o.step===1)n=Math.round(n);else if(o.step>0)n=Number((Math.round(n/o.step)*o.step).toFixed(6));n=clamp(n,o.min,o.max);if(n===v)return;if(!started){started=true;ev.begin()}v=n;paint();ev.update(v)}
  function end(){if(started){started=false;ev.end()}}
  function commit(){if(!editing)return;editing=false;let n=Number(i.value);if(i.value.trim()&&Number.isFinite(n))set(n);paint();end()}
  i.onpointerdown=e=>{if(e.button!==0||editing)return;e.preventDefault();e.stopPropagation();drag={id:e.pointerId,x:e.clientX,v,moved:false};i.setPointerCapture(e.pointerId)};
  i.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;let dx=e.clientX-drag.x;if(Math.abs(dx)>3)drag.moved=true;if(!drag.moved)return;let rate=o.range?(o.range[1]-o.range[0])/Math.max(30,i.getBoundingClientRect().width):Math.max(o.step,Math.abs(drag.v)*.005);set(drag.v+dx*rate*(e.shiftKey ? .1 : 1))};
  i.onpointerup=e=>{if(!drag||drag.id!==e.pointerId)return;let moved=drag.moved;drag=null;if(moved)end();else{editing=true;i.focus({preventScroll:true});i.select()}};
- i.onpointercancel=()=>{drag=null;end()};i.onblur=commit;i.onfocus=()=>{if(!drag)editing=true};i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();commit();i.blur()}else if(e.key==='Escape'){e.preventDefault();editing=false;paint();i.blur()}else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();set(v+(e.key==='ArrowUp'?1:-1)*o.step);end()}};
+ i.onpointercancel=()=>{drag=null;end()};i.onlostpointercapture=()=>{if(drag){drag=null;end()}};i.onblur=commit;i.onfocus=()=>{if(!drag)editing=true};i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();commit();i.blur()}else if(e.key==='Escape'){e.preventDefault();editing=false;paint();i.blur()}else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();set(v+(e.key==='ArrowUp'?1:-1)*o.step);end()}};
  paint();return {element:w,set(n){v=Number(n)||0;if(!editing&&!drag)paint()}};
 }
 function toHSV(c){let [r,g,b]=c,m=Math.max(r,g,b),n=Math.min(r,g,b),d=m-n,h=0;if(d){h=m===r?((g-b)/d+6)%6:m===g?(b-r)/d+2:(r-g)/d+4;h/=6}return [h,m?d/m:0,m]}
