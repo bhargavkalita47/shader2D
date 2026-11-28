@@ -46,5 +46,15 @@ function node(type,x,y,cat=catalog,id){let s=cat[type];if(!s)throw Error('Unknow
 function connect(g,cat,from,out,to,input){let a=g.nodes.find(n=>n.id===from),b=g.nodes.find(n=>n.id===to);if(!a||!b||!cat[a.type]?.outputs.some(s=>s.id===out)||!cat[b.type]?.inputs.some(s=>s.id===input))return false;let seen=new Set();function reaches(id){if(id===from)return true;if(seen.has(id))return false;seen.add(id);return g.links.filter(l=>l.from===id).some(l=>reaches(l.to))}if(reaches(to))return false;g.links=g.links.filter(l=>!(l.to===to&&l.input===input));g.links.push({from,out,to,input});return true}
 function validate(g,cat){if(!g||!Array.isArray(g.nodes)||!Array.isArray(g.links)||g.nodes.length>512||g.links.length>4096)throw Error('Invalid project');let ids=new Set();for(let n of g.nodes){if(ids.has(n.id)||!cat[n.type]||!Number.isFinite(n.x)||!Number.isFinite(n.y))throw Error('Invalid node');ids.add(n.id)}let out={...g,links:[]};for(let l of g.links)if(!connect(out,cat,l.from,l.out,l.to,l.input))throw Error('Invalid link or cycle');return out}
 function starter(cat=catalog,mode='web'){let g={version:1,mode,nodes:[],links:[]};let a=node(mode==='native'?'ShaderNodeRGB':'Noise',0,0,cat),b=node(mode==='native'?'ShaderNodeOutputMaterial':'Ramp',270,0,cat);g.nodes.push(a,b);if(mode==='native'){connect(g,cat,a.id,cat[a.type].outputs[0].id,b.id,cat[b.type].inputs.find(s=>s.name==='Surface').id)}else{b.ramp=[{position:0,color:[.025,.035,.065,1]},{position:.5,color:[.18,.29,.44,1]},{position:1,color:[.95,.66,.35,1]}];let c=node('Output',540,0,cat);g.nodes.push(c);connect(g,cat,a.id,'Fac',b.id,'Fac');connect(g,cat,b.id,'Color',c.id,'Surface')}return g}
-root.Core={catalog,clone,node,connect,validate,starter};if(typeof module!=='undefined')module.exports=root.Core;
+function attachImage(g,asset,info,cat=catalog){
+ let out=g.nodes.find(n=>n.type==='Output');if(!out){out=node('Output',540,0,cat);g.nodes.push(out)}
+ let existing=g.links.find(l=>l.to===out.id&&l.input==='Surface');
+ let img=node('Image',out.x-520,out.y+230,cat);img.asset=asset;img.assetName=info.name;img.assetWidth=info.width;img.assetHeight=info.height;g.nodes.push(img);
+ if(existing){let blend=node('Mix',out.x-250,out.y+130,cat);blend.props.blend='Overlay';blend.values.Factor=.35;g.nodes.push(blend);connect(g,cat,img.id,'Color',blend.id,'A');connect(g,cat,existing.from,existing.out,blend.id,'B');connect(g,cat,blend.id,'Result',out.id,'Surface')}
+ else connect(g,cat,img.id,'Color',out.id,'Surface');
+ g.canvas={width:info.width,height:info.height};return img;
+}
+function detachLinks(g,ids){let set=new Set(ids),before=g.links.length;g.links=g.links.filter(l=>!set.has(l.from)&&!set.has(l.to));return before-g.links.length}
+function dimensions(g,max){let width=Number(g.canvas?.width)||1,height=Number(g.canvas?.height)||1;if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0){width=height=1}let longest=Math.max(width,height);let edge=max==='original'?(g.canvas?Math.min(4096,longest):1024):Math.max(1,Math.min(4096,Number(max)||1024));return [Math.max(1,Math.round(width/longest*edge)),Math.max(1,Math.round(height/longest*edge))]}
+root.Core={catalog,clone,node,connect,validate,starter,attachImage,detachLinks,dimensions};if(typeof module!=='undefined')module.exports=root.Core;
 })(globalThis);
