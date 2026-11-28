@@ -1,7 +1,7 @@
 {
   "name": "shader2d",
-  "version": "0.4.0",
-  "description": "Non-destructive procedural image studio",
+  "version": "0.5.0",
+  "description": "Nondestructive node-based photo studio with print, pixel and texture effects",
   "author": "Shader 2D",
   "private": true,
   "main": "desktop/main.cjs",

@@ -7,7 +7,7 @@
  function fit(){if(!w||!h||!area.clientWidth||!area.clientHeight)return;camera.scale=clamp(Math.min((area.clientWidth-48)/w,(area.clientHeight-38)/h),.015,16);camera.x=(area.clientWidth-w*camera.scale)/2;camera.y=(area.clientHeight-h*camera.scale)/2;fitted=true;paint()}
  function zoom(factor,x=area.clientWidth/2,y=area.clientHeight/2){if(!Number.isFinite(factor)||factor<=0)return;let old=camera.scale,next=clamp(old*factor,.015,32);camera.x=x-(x-camera.x)*next/old;camera.y=y-(y-camera.y)*next/old;camera.scale=next;fitted=false;paint()}
  function actual(){zoom(1/camera.scale)}
- function sync(){let nw=canvas.width,nh=canvas.height;if(!nw||!nh)return;let changed=nw!==w||nh!==h;if(changed){let oldW=w,oldH=h;w=nw;h=nh;stage.style.width=w+'px';stage.style.height=h+'px';if(!oldW||!oldH||fitted||Math.abs(oldW/oldH-w/h)>.001)fit();else{camera.scale=clamp(camera.scale*oldW/w,.015,32);paint()}}}
+ function sync(){let current=document.getElementById("photoCanvas");let target=current&&!current.hidden?current:canvas;let nw=target.width,nh=target.height;if(!nw||!nh)return;let changed=nw!==w||nh!==h;if(changed){let oldW=w,oldH=h;w=nw;h=nh;stage.style.width=w+'px';stage.style.height=h+'px';if(!oldW||!oldH||fitted||Math.abs(oldW/oldH-w/h)>.001)fit();else{camera.scale=clamp(camera.scale*oldW/w,.015,32);paint()}}}
  function local(x,y){let r=area.getBoundingClientRect();return {x:x-r.left,y:y-r.top}}
  function wheel(e){e.preventDefault();let p=local(e.clientX,e.clientY),delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?area.clientHeight:1);zoom(Math.exp(-delta*.0015),p.x,p.y)}
  area.addEventListener('wheel',wheel,{passive:false});

@@ -1,0 +1,9 @@
+/* Main-thread bridge. CPU fallback also supports local file/Electron environments. */
+(function(root){
+class Renderer{
+constructor(canvas){this.canvas=canvas;this.ctx=canvas.getContext('2d');this.serial=0;this.pending=new Map();this.worker=null;this.cache=new Map();try{this.worker=new Worker('photo-worker.js');this.worker.onmessage=e=>{let p=this.pending.get(e.data.id);if(p){this.pending.delete(e.data.id);e.data.error?p.reject(Error(e.data.error)):p.resolve(new Uint8ClampedArray(e.data.buffer))}};this.worker.onerror=()=>{for(let p of this.pending.values())p.reject(Error('Photo worker unavailable'));this.pending.clear();this.worker?.terminate();this.worker=null}}catch(e){}}
+async decode(data,w,h,n){let key=n.id+':'+w+'x'+h,old=this.cache.get(key);if(old?.data===data)return old.pixels;let im=await new Promise((ok,fail)=>{let a=new Image();a.onload=()=>ok(a);a.onerror=()=>fail(Error('Could not decode image'));a.src=data});let c=document.createElement('canvas');c.width=w;c.height=h;let ctx=c.getContext('2d',{willReadFrequently:true}),s=Math.min(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*s,dh=im.naturalHeight*s;ctx.drawImage(im,(w-dw)/2,(h-dh)/2,dw,dh);let pixels=ctx.getImageData(0,0,w,h).data;this.cache.set(key,{data,pixels});while(this.cache.size>6)this.cache.delete(this.cache.keys().next().value);return pixels}
+async draw(g,preview,edge){let id=++this.serial,[w,h]=Core.dimensions(g,edge),[ref]=Core.dimensions(g,'original'),pixels;let q=PhotoCore.validate(g);if(this.worker){try{pixels=await new Promise((resolve,reject)=>{this.pending.set(id,{resolve,reject});this.worker.postMessage({id,g:q,w,h,preview,ref})})}catch(e){if(this.worker)throw e}}if(!pixels)pixels=await PhotoEngine.render(q,w,h,this.decode.bind(this),preview,ref);if(id!==this.serial)return false;this.canvas.width=w;this.canvas.height=h;this.ctx.putImageData(new ImageData(pixels,w,h),0,0);return true}
+}
+root.PhotoRenderer=Renderer;
+})(globalThis);
