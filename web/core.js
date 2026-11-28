@@ -17,7 +17,7 @@ Gradient:N('Gradient Texture','Texture',[V('Vector')],[C('Color'),S('Fac')],[pro
 Checker:N('Checker Texture','Texture',[V('Vector'),C('Color 1',[.1,.1,.1,1]),C('Color 2',[.9,.9,.9,1]),S('Scale','VALUE',5)],[C('Color'),S('Fac')]),
 Brick:N('Brick Texture','Texture',[V('Vector'),C('Color 1',[.4,.12,.06,1]),C('Color 2',[.7,.3,.12,1]),C('Mortar',[.05,.05,.05,1]),S('Scale','VALUE',5),S('Mortar Size','VALUE',.02),S('Mortar Smooth'),S('Bias'),S('Brick Width','VALUE',.5),S('Row Height','VALUE',.25)],[C('Color'),S('Fac')],[prop('offset',.5),prop('offset_frequency',2),prop('squash',1),prop('squash_frequency',2)]),
 Magic:N('Magic Texture','Texture',[V('Vector'),S('Scale','VALUE',5),S('Distortion','VALUE',1)],[C('Color'),S('Fac')],[prop('depth',2)]),
-Mapping:N('Mapping','Vector',[V('Vector'),V('Location'),V('Rotation'),V('Scale',[1,1,1])],[V('Vector')]),
+Mapping:N('Mapping','Vector',[V('Vector'),V('Location'),V('Rotation'),V('Scale',[1,1,1])],[V('Vector')],[prop('vector_type','Point',['Point','Texture','Vector'])]),
 VectorMath:N('Vector Math','Vector',[V('Vector'),V('Vector 2'),S('Scale','VALUE',1)],[V('Vector'),S('Value')],[prop('operation','ADD',['ADD','SUBTRACT','MULTIPLY','DIVIDE','SCALE','NORMALIZE','DOT_PRODUCT','DISTANCE','LENGTH','CROSS_PRODUCT'])]),
 SeparateXYZ:N('Separate XYZ','Converter',[V('Vector')],[S('X'),S('Y'),S('Z')]),
 CombineXYZ:N('Combine XYZ','Converter',[S('X'),S('Y'),S('Z')],[V('Vector')]),
@@ -42,6 +42,12 @@ Blur:N('Blur','2D Effects',[C('Color'),S('Radius','VALUE',4)],[C('Color')]),
 Reroute:N('Reroute','Layout',[C('Input')],[C('Output')])
 };
 const clone=x=>JSON.parse(JSON.stringify(x));
+// Keep stable project socket IDs, map original Blender identifiers to UI labels.
+function declaration(type,id){let key=type==='Brick'?({'Color 1':'Color1','Color 2':'Color2'}[id]||id):id;return root.BlenderDeclarations?.[type]?.sockets.find(s=>s.direction==='input'&&(s.identifier===key||s.name===key))}
+for(let [type,n] of Object.entries(catalog)){for(let s of n.inputs){let d=declaration(type,s.id);if(!d)continue;s.name=d.name;s.blender=d;if(d.default!==null)s.value=clone(d.default)}for(let s of n.outputs){let d=root.BlenderDeclarations?.[type]?.sockets.find(d=>d.direction==='output'&&d.identifier===s.id);if(d)s.name=d.name}}
+function socketVisible(n,id){let p=n.props||{};if(['Noise','WhiteNoise'].includes(n.type)){let dim=p.dimensions||'3D';if(id==='Vector')return dim!=='1D';if(id==='W')return dim==='1D'||dim==='4D';if(id==='Offset')return !['fBM','Multifractal'].includes(p.fractal||'fBM');if(id==='Gain')return ['Hybrid Multifractal','Ridged Multifractal'].includes(p.fractal)}if(n.type==='Mapping'&&id==='Location')return (p.vector_type||'Point')!=='Vector';return true}
+function propertyVisible(n,key){let p=n.props||{};if(n.type==='Noise'&&key==='normalize')return (p.fractal||'fBM')==='fBM';if(n.type==='Wave'&&key==='bands')return (p.type||'Bands')==='Bands';if(n.type==='Wave'&&key==='rings')return p.type==='Rings';return true}
+
 function node(type,x,y,cat=catalog,id){let s=cat[type];if(!s)throw Error('Unknown node '+type);return {id:id||globalThis.crypto.randomUUID(),type,x,y,values:Object.fromEntries(s.inputs.map(i=>[i.id,clone(i.value)])),props:Object.fromEntries(s.props.map(p=>[p.key,clone(p.value)])),ramp:s.ramp?clone(s.ramp):[{position:0,color:[0,0,0,1]},{position:1,color:[1,1,1,1]}]}}
 function connect(g,cat,from,out,to,input){let a=g.nodes.find(n=>n.id===from),b=g.nodes.find(n=>n.id===to);if(!a||!b||!cat[a.type]?.outputs.some(s=>s.id===out)||!cat[b.type]?.inputs.some(s=>s.id===input))return false;let seen=new Set();function reaches(id){if(id===from)return true;if(seen.has(id))return false;seen.add(id);return g.links.filter(l=>l.from===id).some(l=>reaches(l.to))}if(reaches(to))return false;g.links=g.links.filter(l=>!(l.to===to&&l.input===input));g.links.push({from,out,to,input});return true}
 function validate(g,cat){if(!g||!Array.isArray(g.nodes)||!Array.isArray(g.links)||g.nodes.length>512||g.links.length>4096)throw Error('Invalid project');let ids=new Set();for(let n of g.nodes){if(ids.has(n.id)||!cat[n.type]||!Number.isFinite(n.x)||!Number.isFinite(n.y))throw Error('Invalid node');ids.add(n.id)}let out={...g,links:[]};for(let l of g.links)if(!connect(out,cat,l.from,l.out,l.to,l.input))throw Error('Invalid link or cycle');return out}
@@ -56,5 +62,5 @@ function attachImage(g,asset,info,cat=catalog){
 }
 function detachLinks(g,ids){let set=new Set(ids),before=g.links.length;g.links=g.links.filter(l=>!set.has(l.from)&&!set.has(l.to));return before-g.links.length}
 function dimensions(g,max){let width=Number(g.canvas?.width)||1,height=Number(g.canvas?.height)||1;if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0){width=height=1}let longest=Math.max(width,height);let edge=max==='original'?(g.canvas?Math.min(4096,longest):1024):Math.max(1,Math.min(4096,Number(max)||1024));return [Math.max(1,Math.round(width/longest*edge)),Math.max(1,Math.round(height/longest*edge))]}
-root.Core={catalog,clone,node,connect,validate,starter,attachImage,detachLinks,dimensions};if(typeof module!=='undefined')module.exports=root.Core;
+root.Core={catalog,clone,node,connect,validate,starter,attachImage,detachLinks,dimensions,declaration,socketVisible,propertyVisible};if(typeof module!=='undefined')module.exports=root.Core;
 })(globalThis);

@@ -1,0 +1,564 @@
+{
+  "revision": "67e5a5f874cf37e2a114cebd24f219d8c44a16ad",
+  "scope": "Source files, not distinct node count",
+  "nodes": [
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_add_shader.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_ambient_occlusion.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_attribute.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_background.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_bevel.cc",
+      "local": [],
+      "status": "excluded-normal-displacement"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_blackbody.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_brightness.cc",
+      "local": [
+        "Brightness"
+      ],
+      "status": "partial-implementation"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_bsdf_diffuse.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_bsdf_glass.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_bsdf_glossy.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_bsdf_hair.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_bsdf_hair_principled.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_bsdf_metallic.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_bsdf_principled.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_bsdf_ray_portal.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_bsdf_refraction.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_bsdf_sheen.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_bsdf_toon.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_bsdf_translucent.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_bsdf_transparent.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_bump.cc",
+      "local": [],
+      "status": "excluded-normal-displacement"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_camera.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_clamp.cc",
+      "local": [
+        "Clamp"
+      ],
+      "status": "partial-implementation"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_color_ramp.cc",
+      "local": [
+        "Ramp"
+      ],
+      "status": "partial-implementation"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_common.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_curves.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_displacement.cc",
+      "local": [],
+      "status": "excluded-normal-displacement"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_eevee_specular.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_emission.cc",
+      "local": [
+        "Emission"
+      ],
+      "status": "partial-implementation"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_fresnel.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_gamma.cc",
+      "local": [
+        "Gamma"
+      ],
+      "status": "partial-implementation"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_geometry.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_hair_info.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_holdout.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_hueSatVal.cc",
+      "local": [
+        "HSV"
+      ],
+      "status": "partial-implementation"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_ies_light.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_invert.cc",
+      "local": [
+        "Invert"
+      ],
+      "status": "partial-implementation"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_layer_weight.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_light_accumulation.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_light_evaluation.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_light_falloff.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_light_info.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_light_iter_internal.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_light_path.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_map_range.cc",
+      "local": [
+        "MapRange"
+      ],
+      "status": "partial-implementation"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_mapping.cc",
+      "local": [
+        "Mapping"
+      ],
+      "status": "partial-implementation"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_math.cc",
+      "local": [
+        "Math"
+      ],
+      "status": "partial-implementation"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_mix.cc",
+      "local": [
+        "Mix"
+      ],
+      "status": "partial-implementation"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_mix_rgb.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_mix_shader.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_normal.cc",
+      "local": [],
+      "status": "excluded-normal-displacement"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_normal_map.cc",
+      "local": [],
+      "status": "excluded-normal-displacement"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_object_info.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_output_aov.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_output_light.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_output_linestyle.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_output_material.cc",
+      "local": [
+        "Output"
+      ],
+      "status": "partial-implementation"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_output_world.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_particle_info.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_point_info.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_radial_tiling.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_raycast.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_rgb.cc",
+      "local": [
+        "RGB"
+      ],
+      "status": "partial-implementation"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_rgb_to_bw.cc",
+      "local": [
+        "BW"
+      ],
+      "status": "partial-implementation"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_script.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_sepcomb_color.cc",
+      "local": [
+        "Separate",
+        "Combine"
+      ],
+      "status": "partial-implementation"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_sepcomb_xyz.cc",
+      "local": [
+        "SeparateXYZ",
+        "CombineXYZ"
+      ],
+      "status": "partial-implementation"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_shader_to_rgb.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_shadow_raycast.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_squeeze.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_subsurface_scattering.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_tangent.cc",
+      "local": [],
+      "status": "excluded-normal-displacement"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_tex_brick.cc",
+      "local": [
+        "Brick"
+      ],
+      "status": "partial-implementation"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_tex_checker.cc",
+      "local": [
+        "Checker"
+      ],
+      "status": "partial-implementation"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_tex_coord.cc",
+      "local": [
+        "UV"
+      ],
+      "status": "partial-implementation"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_tex_environment.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_tex_gabor.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_tex_gradient.cc",
+      "local": [
+        "Gradient"
+      ],
+      "status": "partial-implementation"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_tex_image.cc",
+      "local": [
+        "Image"
+      ],
+      "status": "partial-implementation"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_tex_magic.cc",
+      "local": [
+        "Magic"
+      ],
+      "status": "partial-implementation"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_tex_noise.cc",
+      "local": [
+        "Noise"
+      ],
+      "status": "partial-implementation"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_tex_sky.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_tex_voronoi.cc",
+      "local": [
+        "Voronoi"
+      ],
+      "status": "partial-implementation"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_tex_wave.cc",
+      "local": [
+        "Wave"
+      ],
+      "status": "partial-implementation"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_tex_white_noise.cc",
+      "local": [
+        "WhiteNoise"
+      ],
+      "status": "partial-implementation"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_uv_along_stroke.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_uvmap.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_value.cc",
+      "local": [
+        "Value"
+      ],
+      "status": "partial-implementation"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_vector_displacement.cc",
+      "local": [],
+      "status": "excluded-normal-displacement"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_vector_math.cc",
+      "local": [
+        "VectorMath"
+      ],
+      "status": "partial-implementation"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_vector_rotate.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_vector_transform.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_vertex_color.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_volume_absorption.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_volume_coefficients.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_volume_info.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_volume_principled.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_volume_scatter.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_wavelength.cc",
+      "local": [],
+      "status": "not-implemented"
+    },
+    {
+      "source": "source/blender/nodes/shader/nodes/node_shader_wireframe.cc",
+      "local": [],
+      "status": "not-implemented"
+    }
+  ]
+}
