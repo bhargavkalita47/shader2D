@@ -1,6 +1,6 @@
 {
   "name": "shader2d",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Non-destructive procedural image studio",
   "author": "Shader 2D",
   "private": true,
@@ -25,14 +25,11 @@
     },
     "files": [
       "web/**/*",
-      "desktop/**/*",
-      "package.json"
-    ],
-    "extraResources": [
-      {
-        "from": "native",
-        "to": "native"
-      }
+      "desktop/main.cjs",
+      "package.json",
+      "LICENSE",
+      "upstream/blender/**/*",
+      "docs/**/*"
     ],
     "win": {
       "target": "nsis",
@@ -43,5 +40,6 @@
       "allowToChangeInstallationDirectory": true,
       "perMachine": false
     }
-  }
+  },
+  "license": "GPL-2.0-or-later"
 }

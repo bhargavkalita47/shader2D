@@ -1,11 +1,11 @@
 (function(root){
 const glsl=`#version 300 es
 precision highp float;
+precision highp int;
 in vec2 uv; out vec4 frag;
 uniform vec2 res;
+${globalThis.BlenderKernels}
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
-float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
-float fbm(vec2 p,float d,float r,float l){float a=1.,sum=0.,norm=0.;for(int i=0;i<15;i++){float w=clamp(d+1.-float(i),0.,1.);sum+=noise(p)*a*w;norm+=a*w;p*=max(l,.001);a*=clamp(r,0.,1.);}return sum/max(norm,.001);}
 vec3 vor(vec2 p,float r){vec2 i=floor(p),f=fract(p),best=vec2(0);float dist=1e10;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=vec2(float(x),float(y)),j=vec2(hash(i+o),hash(i+o+18.1))*r;float d=length(o+j-f);if(d<dist){dist=d;best=i+o+j;}}return vec3(best,dist);}
 vec3 rgbhsv(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.);vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));float d=q.x-min(q.w,q.y);return vec3(abs(q.z+(q.w-q.y)/(6.*d+1e-10)),d/(q.x+1e-10),q.x);}
 vec3 hsvrgb(vec3 c){vec3 p=abs(fract(c.xxx+vec3(0.,2./3.,1./3.))*6.-3.);return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y);}
@@ -16,7 +16,7 @@ float safe(float x){return abs(x)<.000001?(x<0.?-.000001:.000001):x;}
 const num=x=>Number.isFinite(+x)?(+x).toFixed(7):'0.0';
 const literal=(v,type)=>Array.isArray(v)?'vec4('+[v[0],v[1],v[2],v[3]??1].map(num).join(',')+')': 'gray('+num(v)+')';
 function compile(g,preview){const cat=Core.catalog;Core.validate(g,cat);let defs=[],images=[],built=new Map();const nodes=g.nodes,find=id=>nodes.find(n=>n.id===id);
-function fn(n,o){let k=n.id+':'+o;if(built.has(k))return built.get(k);let name='f'+built.size;built.set(k,name);let s=cat[n.type],p=n.props||{},input=(id,q='p')=>{let l=g.links.find(l=>l.to===n.id&&l.input===id);if(l)return fn(find(l.from),l.out)+'('+q+')';let z=s.inputs.find(i=>i.id===id);if(id==='Vector'&&['Image','Noise','Voronoi','Wave','Gradient','WhiteNoise','Checker','Brick','Magic','Mapping'].includes(n.type))return 'vec4('+q+',0.,1.)';return literal(n.values?.[id]??z?.value,z?.type)};
+function fn(n,o){let k=n.id+':'+o;if(built.has(k))return built.get(k);let name='f'+built.size;built.set(k,name);let s=cat[n.type],p={...Object.fromEntries(s.props.map(p=>[p.key,p.value])),...n.props},input=(id,q='p')=>{let l=g.links.find(l=>l.to===n.id&&l.input===id);if(l)return fn(find(l.from),l.out)+'('+q+')';let z=s.inputs.find(i=>i.id===id);if(id==='Vector'&&['Image','Noise','Voronoi','Wave','Gradient','WhiteNoise','Checker','Brick','Magic','Mapping'].includes(n.type))return 'vec4('+q+',0.,1.)';return literal(n.values?.[id]??z?.value,z?.type)};
 const I=id=>input(id),F=id=>'('+I(id)+').x',V=id=>'('+I(id)+').xyz',G=x=>'gray('+x+')',P=x=>'vec4('+x+',1.)',uv=()=> '('+I('Vector')+').xy';
 let e='vec4(0.,0.,0.,1.)',a,b,c,t;
 if(n.muted&&s.inputs.length)e=I(s.inputs[0].id);
@@ -24,14 +24,14 @@ else switch(n.type){
 case'Output':e=I('Surface');break;
 case'RGB':e=literal(p.color);break;case'Value':e=G(num(p.value));break;case'UV':e='vec4(p,0.,1.)';break;
 case'Image':{let index=images.findIndex(i=>i.id===n.id);if(index<0){index=images.length;images.push({id:n.id,data:n.asset})}e='texture(tex'+index+','+uv()+')';if(o==='Alpha')e=G(e+'.a');break}
-case'Noise':{let q='('+uv()+'*'+F('Scale')+'+vec2(noise('+uv()+'*4.),noise('+uv()+'*4.+19.))*'+F('Distortion')+')',f=x=>'fbm('+q+'+vec2('+x+'),'+F('Detail')+','+F('Roughness')+','+F('Lacunarity')+')';e=o==='Color'?P('vec3('+f('0.')+','+f('17.')+','+f('33.')+')'):G(f('0.'));break}
-case'WhiteNoise':e=o==='Color'?P('vec3(hash('+uv()+'),hash('+uv()+'+17.),hash('+uv()+'+33.))'):G('hash('+uv()+')');break;
+case'Noise':{let dim=parseInt(p.dimensions)||3,q=dim===1?F('W'):dim===2?uv():dim===3?V('Vector'):'vec4('+V('Vector')+','+F('W')+')',kind=Math.max(0,['fBM','Multifractal','Hetero Terrain','Hybrid Multifractal','Ridged Multifractal'].indexOf(p.fractal));a='bnoise_color'+dim+'('+['('+q+'*'+F('Scale')+')',F('Detail'),F('Roughness'),F('Lacunarity'),F('Offset'),F('Gain'),p.normalize?'true':'false',String(kind),F('Distortion')].join(',')+')';e=o==='Color'?a:G(a+'.r');break}
+case'WhiteNoise':e='bwhite('+V('Vector')+','+F('W')+','+(parseInt(p.dimensions)||3)+','+(o!=='Color')+')';break;
 case'Voronoi':{a='vor('+uv()+'*'+F('Scale')+','+F('Randomness')+')';e=o==='Position'?'vec4('+a+'.xy/max(abs('+F('Scale')+'),.001),0.,1.)':o==='Color'?P('vec3(hash('+a+'.xy),hash('+a+'.xy+13.),hash('+a+'.xy+27.))'):G(a+'.z');break}
-case'Wave':a=p.type==='Rings'?'length('+uv()+')':'('+uv()+').x';e=G('(.5+.5*sin(20.*'+a+'*'+F('Scale')+'+noise('+uv()+'*5.)*'+F('Distortion')+'+'+F('Phase Offset')+'))');break;
-case'Gradient':a='('+uv()+').x';b='('+uv()+').y';e=G(({Linear:a,Quadratic:'pow(max('+a+',0.),2.)',Easing:'smoothstep(0.,1.,'+a+')',Diagonal:'('+a+'+'+b+')*.5',Radial:'atan('+b+','+a+')/6.283185+.5',Spherical:'max(1.-length('+uv()+'),0.)'})[p.type]||a);break;
-case'Checker':a='mod(floor('+uv()+'.x*'+F('Scale')+')+floor('+uv()+'.y*'+F('Scale')+'),2.)';e=o==='Fac'?G(a):'mix('+I('Color 1')+','+I('Color 2')+','+a+')';break;
-case'Brick':{let q='('+uv()+'*'+F('Scale')+')',h='max(abs('+F('Row Height')+'),.001)',w='max(abs('+F('Brick Width')+'),.001)',row='floor('+q+'.y/'+h+')',x='mod('+q+'.x+mod('+row+',2.)*'+w+'*.5,'+w+')',y='mod('+q+'.y,'+h+')';a='step(min(min('+x+','+w+'-'+x+'),min('+y+','+h+'-'+y+')),'+F('Mortar Size')+')';e=o==='Fac'?G(a):'mix(mix('+I('Color 1')+','+I('Color 2')+',hash(vec2(floor('+q+'.x/'+w+'),'+row+'))),'+I('Mortar')+','+a+')';break}
-case'Magic':a='('+uv()+'*'+F('Scale')+')';b='sin('+a+'.x*3.+cos('+a+'.y*4.)*'+F('Distortion')+')';e=o==='Fac'?G('.5+.5*'+b):P('vec3(.5+.5*'+b+',.5+.5*cos('+a+'.y*3.+2.*'+b+'),.5+.5*sin('+a+'.x+'+a+'.y))');break;
+case'Wave':e='bwave('+[V('Vector'),F('Scale'),F('Distortion'),F('Detail'),F('Detail Scale'),F('Detail Roughness'),F('Phase Offset'),p.type==='Rings'?1:0,Math.max(0,['X','Y','Z','Diagonal'].indexOf(p.bands)),Math.max(0,['X','Y','Z','Spherical'].indexOf(p.rings)),Math.max(0,['Sine','Saw','Triangle'].indexOf(p.profile))].join(',')+')';break;
+case'Gradient':e='bgradient('+V('Vector')+','+Math.max(0,['Linear','Quadratic','Easing','Diagonal','Radial','Quadratic Sphere','Spherical'].indexOf(p.type))+')';break;
+case'Checker':e='bchecker('+[V('Vector'),I('Color 1'),I('Color 2'),F('Scale'),o==='Fac'].join(',')+')';break;
+case'Brick':e='bbrick('+[V('Vector'),I('Color 1'),I('Color 2'),I('Mortar'),F('Scale'),F('Mortar Size'),F('Mortar Smooth'),F('Bias'),F('Brick Width'),F('Row Height'),num(p.offset),num(p.offset_frequency),num(p.squash),num(p.squash_frequency),o==='Fac'].join(',')+')';break;
+case'Magic':e='bmagic('+[V('Vector'),F('Scale'),F('Distortion'),num(p.depth),o==='Fac'].join(',')+')';break;
 case'Mapping':e='vec4(rot(('+I('Vector')+').xy*('+I('Scale')+').xy,('+I('Rotation')+').z)+('+I('Location')+').xy,0.,1.)';break;
 case'VectorMath':a=V('Vector');b=V('Vector 2');t=p.operation; if(o==='Value')e=G(t==='DOT_PRODUCT'?'dot('+a+','+b+')':t==='DISTANCE'?'distance('+a+','+b+')':'length('+a+')');else e=P(({ADD:a+'+'+b,SUBTRACT:a+'-'+b,MULTIPLY:a+'*'+b,DIVIDE:a+'/max(abs('+b+'),vec3(.000001))',SCALE:a+'*'+F('Scale'),NORMALIZE:'normalize('+a+')',CROSS_PRODUCT:'cross('+a+','+b+')'})[t]||a);break;
 case'SeparateXYZ':e=G(V('Vector')+'.'+({X:'x',Y:'y',Z:'z'}[o]||'x'));break;
@@ -40,10 +40,10 @@ case'Math':a=F('Value');b=F('Value 2');c=F('Value 3');e=G(({ADD:a+'+'+b,SUBTRACT
 case'Clamp':e=G('clamp('+F('Value')+','+F('Min')+','+F('Max')+')');break;
 case'MapRange':a='('+F('Value')+'-'+F('From Min')+')/safe('+F('From Max')+'-'+F('From Min')+')';if(p.clamp)a='clamp('+a+',0.,1.)';e=G('mix('+F('To Min')+','+F('To Max')+','+a+')');break;
 case'Ramp':{let stops=[...(n.ramp||[])].sort((a,b)=>a.position-b.position);if(!stops.length)stops=[{position:0,color:[0,0,0,1]}];e=literal(stops[0].color);for(let j=1;j<stops.length;j++){let lo=stops[j-1],hi=stops[j],t=p.interpolation==='Constant'?'step('+num(hi.position)+','+F('Fac')+')':'clamp(('+F('Fac')+'-'+num(lo.position)+')/max('+num(hi.position-lo.position)+',.000001),0.,1.)';if(p.interpolation==='Ease')t='smoothstep(0.,1.,'+t+')';e='mix('+e+','+literal(hi.color)+','+t+')'}if(o==='Alpha')e=G('('+e+').a');break}
-case'Mix':a=I('A');b=I('B');t=({Multiply:a+'*'+b,Screen:'1.-(1.-'+a+')*(1.-'+b+')',Overlay:'mix(2.*'+a+'*'+b+',1.-2.*(1.-'+a+')*(1.-'+b+'),step(.5,'+a+'))',Add:a+'+'+b,Subtract:a+'-'+b,Difference:'abs('+a+'-'+b+')',Darken:'min('+a+','+b+')',Lighten:'max('+a+','+b+')',Divide:a+'/max(abs('+b+'),vec4(.000001))'})[p.blend]||b;e='mix('+a+','+t+',clamp('+F('Factor')+',0.,1.))';break;
-case'Invert':e='vec4(mix('+I('Color')+'.rgb,1.-'+I('Color')+'.rgb,'+F('Fac')+'),'+I('Color')+'.a)';break;
-case'Gamma':e='vec4(pow(max('+I('Color')+'.rgb,vec3(0.)),vec3('+F('Gamma')+')),'+I('Color')+'.a)';break;
-case'Brightness':e='vec4(('+I('Color')+'.rgb-.5)*(1.+'+F('Contrast')+')+.5+'+F('Bright')+','+I('Color')+'.a)';break;
+case'Mix':a=p.clamp_factor?'clamp('+F('Factor')+',0.,1.)':F('Factor');e='bmix('+[a,I('A'),I('B'),Math.max(0,['Mix','Multiply','Screen','Overlay','Add','Subtract','Difference','Darken','Lighten','Divide','Exclusion'].indexOf(p.blend))].join(',')+')';if(p.clamp_result)e='clamp('+e+',0.,1.)';break;
+case'Invert':e='binvert('+F('Fac')+','+I('Color')+')';break;
+case'Gamma':e='bgamma('+I('Color')+','+F('Gamma')+')';break;
+case'Brightness':e='bbright('+[I('Color'),F('Bright'),F('Contrast')].join(',')+')';break;
 case'HSV':a=I('Color');b='rgbhsv('+a+'.rgb)';e='vec4(mix('+a+'.rgb,hsvrgb(vec3(fract('+b+'.x+'+F('Hue')+'-.5),clamp('+b+'.y*'+F('Saturation')+',0.,1.),'+b+'.z*'+F('Value')+')),'+F('Fac')+'),'+a+'.a)';break;
 case'BW':e=G('dot('+I('Color')+'.rgb,vec3(.2126,.7152,.0722))');break;
 case'Separate':e=G(I('Color')+'.'+({Red:'r',Green:'g',Blue:'b'}[o]||'r'));break;

@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict');const Core=require('../web/core.js');require('../web/gpu.js');
+const test=require('node:test'),assert=require('node:assert/strict');const Core=require('../web/core.js');require('../web/blender-kernels.js');require('../web/gpu.js');
 test('starter graph compiles',()=>{let g=Core.starter();assert.equal(g.nodes.length,3);assert.match(GPU.compile(g).source,/void main/);assert.equal(Core.validate(g,Core.catalog).links.length,2)});
 test('reject cycles and invalid sockets',()=>{let a=Core.node('Math',0,0),b=Core.node('Math',0,0),g={nodes:[a,b],links:[]};assert.equal(Core.connect(g,Core.catalog,a.id,'Value',b.id,'Value'),true);assert.equal(Core.connect(g,Core.catalog,b.id,'Value',a.id,'Value'),false);assert.equal(Core.connect(g,Core.catalog,a.id,'bad',b.id,'Value'),false)});
 test('all browser node outputs generate GLSL',()=>{for(let [type,s] of Object.entries(Core.catalog)){let n=Core.node(type,0,0),g={nodes:[n],links:[]};for(let o of s.outputs)assert.match(GPU.compile(g,{id:n.id,out:o.id}).source,/void main/,type+' '+o.id)}});
